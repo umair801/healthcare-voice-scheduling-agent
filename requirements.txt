@@ -1,0 +1,41 @@
+# Core framework
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.8.2
+pydantic-settings==2.4.0
+python-multipart==0.0.12   # required by Request.form() -- Twilio webhooks (incoming-call, reminder-call) are form-encoded
+
+# LLM
+openai==1.47.0
+
+# Database
+supabase==2.7.4
+# asyncpg is unused by any current code path (core/database.py talks to
+# Supabase entirely over its REST client) but kept available in case a
+# future migration/deploy script needs a direct Postgres connection.
+asyncpg==0.29.0
+
+# Telephony + Voice
+twilio==9.3.2
+elevenlabs==1.9.0
+webrtcvad==2.0.10
+
+# HTTP client
+httpx==0.27.2
+aiohttp==3.10.5
+
+# Logging
+structlog==24.4.0
+
+# Environment
+python-dotenv==1.0.1
+
+# Utilities
+tenacity==8.3.0
+python-jose==3.3.0
+tzdata==2024.2
+
+# Testing (httpx, already pinned above under HTTP client, is also what
+# FastAPI's TestClient/starlette.testclient uses to drive requests)
+pytest==8.3.3
+pytest-asyncio==0.24.0
