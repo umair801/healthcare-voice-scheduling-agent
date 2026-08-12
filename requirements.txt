@@ -24,7 +24,12 @@ webrtcvad==2.0.10
 # stdlib, and python:3.12-slim does not guarantee setuptools is present.
 # Without this, the container builds fine but crashes on startup with
 # ModuleNotFoundError: No module named 'pkg_resources'.
-setuptools>=70.0.0
+# IMPORTANT: must be capped below 81 -- setuptools has been removing
+# pkg_resources from newer releases (81+ no longer ships it at all), so an
+# unpinned ">=70.0.0" silently resolves to a too-new version that still
+# doesn't fix the crash. This range is the last known-good band that both
+# satisfies webrtcvad and still bundles pkg_resources.
+setuptools>=70.0.0,<81
 
 # HTTP client
 httpx==0.27.2
