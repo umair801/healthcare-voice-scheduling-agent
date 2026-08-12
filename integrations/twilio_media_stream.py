@@ -347,6 +347,16 @@ class MediaStreamSession:
             return
 
         self._transferred = True
+        # The escalation reply that was just spoken (via speak()) rearms
+        # the no-speech watchdog on its way out, same as any other agent
+        # turn -- see speak()'s AGENT_FINISHED_SPEAKING branch. That timer
+        # has no way to know a transfer is about to happen. Left running,
+        # it fires ~6s later, finds the session in a state that still
+        # looks like "listening", and tries to speak a re-prompt on a
+        # WebSocket this method is about to close, raising
+        # RuntimeError("Cannot call \"send\" once a close message has
+        # been sent."). Cancel it before doing anything else here.
+        self._cancel_watchdog()
         try:
             twilio_rest_client.transfer_call(self.call_sid, reason)
         except Exception as e:
@@ -385,6 +395,9 @@ class MediaStreamSession:
             return
 
         self._call_ended = True
+        # Same rearmed-watchdog race as _handle_escalation_if_needed above
+        # -- cancel it before closing the socket, not after.
+        self._cancel_watchdog()
         try:
             await self.websocket.close()
         except Exception:

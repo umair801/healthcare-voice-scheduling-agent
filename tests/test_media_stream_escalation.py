@@ -100,6 +100,13 @@ async def test_escalation_transfers_call_and_closes_websocket(monkeypatch):
     assert transfer_calls == [("CA999", EscalationReason.URGENT_SYMPTOM)]
     assert session._transferred is True
     assert ws.closed is True
+    # Regression: speak() rearms the no-speech watchdog on its way out
+    # (see MediaStreamSession.speak), including for the escalation reply
+    # itself. If _handle_escalation_if_needed doesn't cancel that timer
+    # before closing the socket, it fires ~6s later against an already-
+    # closed WebSocket and raises an unretrieved RuntimeError. Asserting
+    # the watchdog is cleared here is what actually catches that bug.
+    assert session._no_speech_watchdog is None
 
 
 @pytest.mark.asyncio
